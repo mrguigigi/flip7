@@ -76,6 +76,8 @@ h1.holo,.win strong{background:linear-gradient(110deg,#b92d1c 0%,#e0218a 15%,#6a
 .p.ok small,.p.ice small{color:#123c47}.p.ok .bar,.p.ice .bar{background:#fff}
 .p.ice::before,.p.ice::after{content:'❄';position:absolute;left:36%;top:2px;color:#fff;font-size:26px;pointer-events:none;text-shadow:60px 18px #fff,120px -2px #fff,-50px 26px #fff}
 .p.ice::after{left:62%;top:28px;font-size:16px}
+.hist{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px}.hist td,.hist th{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}.hist td:first-child{text-align:left}
+.p.out{background:#b9c0c2;border:4px solid #7d878a;color:#2b3437}.p.out b,.p.out small{color:#2b3437}.p.out .bar{background:#e4e7e8}.p.out .bar i{background:#7d878a}
 </style>
 </head>
 <body>
@@ -96,6 +98,12 @@ function score(){
  if(h.x)v*=2;
  return v+h.m.reduce((a,b)=>a+b,0)+(h.n.length===7?15:0);
 }
+let rmAsk=false;
+function hist(p){
+ let t=0;
+ const rows=[...p.s].map((v,i)=>v==null?'':`<tr><td>Turno ${i+1}</td><td>+${v}</td><td><b>${t+=v}</b></td></tr>`).join('');
+ return rows?`<table class="hist"><tr><th></th><th>Punti</th><th>Totale</th></tr>${rows}</table>`:'<p>Ancora nessun turno segnato.</p>';
+}
 function draw(){
  const a=document.getElementById('app'),P=S.players,r=S.round-1;
  if(sel!==null){
@@ -105,7 +113,10 @@ function draw(){
   <div class="g">${[...Array(13).keys()].map(i=>b('n',i,i||'<span class="z">0</span>',h.n.includes(i),h.bust||h.f||(h.n.length===7&&!h.n.includes(i)))).join('')}</div>
   <div class="g">${[2,4,6,8,10].map(i=>b('m',i,'+'+i,h.m.includes(i),h.bust||h.f)).join('')}</div>
   <div class="row">${b('x','','×2',h.x,h.bust||h.f)}${b('f','','❄️ Freeze',h.f,h.bust)}${b('bust','','Sballato',h.bust,h.f)}</div>
-  <div class="row"><button data-a="back">Annulla</button><button class="main" data-a="ok">Segna punti</button></div>`;
+  <div class="row"><button data-a="back">Annulla</button><button class="main" data-a="ok">Segna punti</button></div>
+  <h2>Storico</h2>${hist(P[sel])}
+  <h2>Modifica giocatore</h2><div class="row"><input id="rn" value="${esc(P[sel].name)}" maxlength="20" aria-label="Nuovo nome"><button data-a="ren" style="flex:0 0 auto">Salva nome</button></div>
+  <div class="row">${rmAsk?'<button data-a="rmyes">Sì, rimuovi</button><button data-a="rmno">No</button>':'<button data-a="rm">Rimuovi dalla partita</button>'}</div>`;
   return;
  }
  const all=P.length&&P.every(p=>p.s[r]!=null);
@@ -115,7 +126,7 @@ function draw(){
  const closed=P.every(p=>p.s[r]!=null)||P.every(p=>p.s[r]==null);
  const win=done&&closed&&max>=200&&best.length===1;
  a.innerHTML=`<h1 class="holo">Flip7 Calculator</h1><h2>${win?'🏆 Vince '+esc(best[0].name)+'!':'Turno '+S.round+', si vince a 200'}</h2>
- ${P.map((p,i)=>[p,i]).sort((x,y)=>win?tot(y[0])-tot(x[0]):(x[0].s[r]!=null)-(y[0].s[r]!=null)).map(([p,i])=>`<button class="p ${win&&p===best[0]?'w':''} ${win||p.s[r]==null?'':p.h&&p.h.r===S.round&&p.h.h.f&&!p.h.h.bust?'ice':'ok'}" data-a="open" data-v="${i}"><span>${esc(p.name)}</span><b>${tot(p)}</b><small>${p.s[r]!=null?(p.h&&p.h.r===S.round&&p.h.h.f&&!p.h.h.bust?'❄ Freeze: ':'✓ Turno finito: ')+p.s[r]:'Tocca per segnare il turno'}</small><span class="bar"><i style="width:${Math.min(100,tot(p)/2)}%"></i></span></button>`).join('')||'<p>Aggiungi i giocatori per iniziare.</p>'}
+ ${P.map((p,i)=>[p,i]).sort((x,y)=>win?tot(y[0])-tot(x[0]):(x[0].s[r]!=null)-(y[0].s[r]!=null)).map(([p,i])=>`<button class="p ${win&&p===best[0]?'w':''} ${win||p.s[r]==null?'':p.h&&p.h.r===S.round&&p.h.h.bust?'out':p.h&&p.h.r===S.round&&p.h.h.f&&!p.h.h.bust?'ice':'ok'}" data-a="open" data-v="${i}"><span>${esc(p.name)}</span><b>${tot(p)}</b><small>${p.s[r]!=null?(p.h&&p.h.r===S.round&&p.h.h.bust?'✗ Sballato: ':p.h&&p.h.r===S.round&&p.h.h.f&&!p.h.h.bust?'❄ Freeze: ':'✓ Turno finito: ')+p.s[r]:'Tocca per segnare il turno'}</small><span class="bar"><i style="width:${Math.min(100,tot(p)/2)}%"></i></span></button>`).join('')||'<p>Aggiungi i giocatori per iniziare.</p>'}
  ${all&&!win?'<div class="row"><button class="main" data-a="next">Prossimo turno</button></div>':''}
  <form class="row" id="f"><input id="nm" placeholder="Nome giocatore" maxlength="20" aria-label="Nome giocatore"><button style="flex:0 0 auto">Aggiungi</button></form>
  ${P.length?`<div class="row">${ask?'<button data-a="zero">Azzera punti</button><button data-a="del">Cancella tutto</button><button data-a="no">Annulla</button>':'<button data-a="ask">Nuova partita</button>'}</div>`:''}`;
@@ -134,6 +145,12 @@ document.addEventListener('click',e=>{
  if(demo&&a!=='stop')return;
  if(a==='demo'){start();return}
  if(a==='stop'){clearInterval(timer);document.querySelector('.fx')?.remove();S=JSON.parse(demo);demo=null;draw();return}
+ if(a==='open'){rmAsk=false;
+ }
+ if(a==='ren'){const n=document.getElementById('rn').value.trim();if(n)S.players[sel].name=n}
+ if(a==='rm')rmAsk=true;
+ if(a==='rmno')rmAsk=false;
+ if(a==='rmyes'){S.players.splice(sel,1);sel=null;rmAsk=false}
  if(a==='open'){sel=v;const p=S.players[v];h=(p.h&&p.h.r===S.round)?JSON.parse(JSON.stringify(p.h.h)):empty()}
  if(a==='n'){h.n=flip(h.n);}
  if(a==='f'){h.f=!h.f;if(h.f)fx('ice',P_name())}
