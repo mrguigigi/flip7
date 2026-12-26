@@ -1,4 +1,4 @@
-# Flip 7 segnapunti / score keeper / marcador
+# Flip7 Calculator
 
 [Italiano](#italiano) | [English](#english) | [Español](#español)
 
@@ -13,7 +13,7 @@ Segnapunti non ufficiale per il gioco di carte Flip 7, in un solo file (`index.h
 
 **Punteggio:** somma delle carte numero, poi ×2 (se presente), poi i bonus +2/+4/+6/+8/+10. Con 7 numeri diversi (Flip 7) si aggiungono 15 punti. Chi sballa fa 0. Con **Freeze** il giocatore tiene i punti delle carte che ha.
 
-**Altro:** **Simula una partita** mostra una partita di prova senza toccare la tua. La partita è salvata nel browser del dispositivo (non è condivisa tra telefoni).
+**Altro:** In **Development** (nel footer), **Simula una partita** mostra una partita di prova senza toccare la tua. La partita è salvata nel browser del dispositivo (non è condivisa tra telefoni).
 
 ## English
 
@@ -26,7 +26,7 @@ Unofficial score keeper for the card game Flip 7, in a single file (`index.html`
 
 **Scoring:** add the number cards, then apply ×2 (if any), then the +2/+4/+6/+8/+10 bonuses. 7 different numbers (Flip 7) add 15 points. A bust (**Sballato**) scores 0. With **Freeze** the player keeps the points from their cards.
 
-**Also:** **Simula una partita** plays a demo game without touching yours. The game is saved in the device's browser (not shared between phones).
+**Also:** Under **Development** (in the footer), **Simula una partita** plays a demo game without touching yours. The game is saved in the device's browser (not shared between phones).
 
 ## Español
 
@@ -39,4 +39,7 @@ Marcador no oficial para el juego de cartas Flip 7, en un solo archivo (`index.h
 
 **Puntuación:** suma las cartas numéricas, aplica el ×2 (si lo hay) y después los bonus +2/+4/+6/+8/+10. Con 7 números distintos (Flip 7) se suman 15 puntos. Quien se pasa (**Sballato**) suma 0. Con **Freeze** el jugador conserva los puntos de sus cartas.
 
-**Además:** **Simula una partita** muestra una partida de prueba sin tocar la tuya. La partida se guarda en el navegador del dispositivo (no se comparte entre teléfonos).
+**Además:** En **Development** (en el pie de página), **Simula una partita** muestra una partida de prueba sin tocar la tuya. La partida se guarda en el navegador del dispositivo (no se comparte entre teléfonos).
+
+---
+© 2026 Luigi Cuofano. MIT License.
