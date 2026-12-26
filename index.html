@@ -67,6 +67,9 @@ h1{color:#b92d1c;text-align:center;text-shadow:3px 3px 0 #fff4d6}
 main>.adm{grid-column:1/-1;margin-top:32px;border-top:2px solid var(--ink);font-size:.9em}.adm summary{cursor:pointer;text-align:center;padding:10px}
 html{height:100%}body{min-height:100%;display:flex;flex-direction:column}main{width:100%;flex:1 0 auto}
 .copy{position:sticky;bottom:0;z-index:5;background:#123c47;color:#fff4d6;text-align:center;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+h1.holo,.win strong{background:linear-gradient(110deg,#b92d1c 0%,#e0218a 15%,#6a3fd0 30%,#0a7fc2 42%,#fff 50%,#0a8f6a 58%,#d88a00 72%,#e0218a 86%,#b92d1c 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(2px 2px 0 #fff4d6);animation:holo 4s linear infinite}
+@keyframes holo{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){h1.holo,.win strong{animation:none}}
 </style>
 </head>
 <body>
@@ -105,7 +108,7 @@ function draw(){
  const best=P.filter(p=>tot(p)===max);
  const closed=P.every(p=>p.s[r]!=null)||P.every(p=>p.s[r]==null);
  const win=done&&closed&&max>=200&&best.length===1;
- a.innerHTML=`<h1>Flip7 Calculator</h1><h2>${win?'🏆 Vince '+esc(best[0].name)+'!':'Turno '+S.round+', si vince a 200'}</h2>
+ a.innerHTML=`<h1 class="holo">Flip7 Calculator</h1><h2>${win?'🏆 Vince '+esc(best[0].name)+'!':'Turno '+S.round+', si vince a 200'}</h2>
  ${P.map((p,i)=>`<button class="p ${win&&p===best[0]?'w':''}" data-a="open" data-v="${i}"><span>${esc(p.name)}</span><b>${tot(p)}</b><small>${p.s[r]!=null?'Questo turno: '+p.s[r]+(p.h&&p.h.r===S.round&&p.h.h.f?' ❄️':''):'Tocca per segnare il turno'}</small><span class="bar"><i style="width:${Math.min(100,tot(p)/2)}%"></i></span></button>`).join('')||'<p>Aggiungi i giocatori per iniziare.</p>'}
  ${all&&!win?'<div class="row"><button class="main" data-a="next">Prossimo turno</button></div>':''}
  <form class="row" id="f"><input id="nm" placeholder="Nome giocatore" maxlength="20" aria-label="Nome giocatore"><button style="flex:0 0 auto">Aggiungi</button></form>
