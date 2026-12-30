@@ -143,10 +143,18 @@ export default function SinglePlayerScore({
           type="button"
           aria-pressed={frozen}
           disabled={bust}
-          onClick={() => { setFrozen((current) => !current); setShowFreeze(!frozen); }}
+          onClick={() => {
+            setFrozen((current) => !current);
+            setShowFreeze(!frozen);
+          }}
           className="col-span-2 min-w-0 cursor-pointer rounded-[10px] border-2 border-[#e2cf9c] bg-[#fff4d6] p-[10px] aria-pressed:bg-[#f7bd2b] aria-pressed:border-[#f7bd2b] disabled:opacity-40 min-[700px]:p-4"
         >
-          <AcUnitIcon fontSize="small" className="mr-1 align-middle" aria-hidden="true" />Freeze
+          <AcUnitIcon
+            fontSize="small"
+            className="mr-1 align-middle"
+            aria-hidden="true"
+          />
+          Freeze
         </button>
         <button
           type="button"
@@ -155,7 +163,12 @@ export default function SinglePlayerScore({
           onClick={() => setBust((current) => !current)}
           className="col-span-2 min-w-0 cursor-pointer rounded-[10px] border-2 border-[#e2cf9c] bg-[#fff4d6] p-[10px] aria-pressed:bg-[#f7bd2b] aria-pressed:border-[#f7bd2b] disabled:opacity-40 min-[700px]:p-4"
         >
-          <WarningAmberIcon fontSize="small" className="mr-1 align-middle" aria-hidden="true" />Sballato
+          <WarningAmberIcon
+            fontSize="small"
+            className="mr-1 align-middle"
+            aria-hidden="true"
+          />
+          Sballato
         </button>
         <button
           type="button"
@@ -164,7 +177,12 @@ export default function SinglePlayerScore({
           }
           className="col-span-2 min-w-0 cursor-pointer rounded-[10px] border-2 border-[#b92d1c] bg-[#b92d1c] p-[10px] text-[#fff4d6] min-[700px]:p-4"
         >
-          <CheckCircleIcon fontSize="small" className="mr-1 align-middle" aria-hidden="true" />Segna punti
+          <CheckCircleIcon
+            fontSize="small"
+            className="mr-1 align-middle"
+            aria-hidden="true"
+          />
+          Segna punti
         </button>
         <button
           type="button"
@@ -178,22 +196,66 @@ export default function SinglePlayerScore({
           }}
           className="col-span-3 block w-full cursor-pointer rounded-[10px] border-2 border-[#e2cf9c] bg-[#fff4d6] p-[10px] min-[700px]:p-4"
         >
-          <CancelIcon fontSize="small" className="mr-1 align-middle" aria-hidden="true" />Annulla
+          <CancelIcon
+            fontSize="small"
+            className="mr-1 align-middle"
+            aria-hidden="true"
+          />
+          Annulla
         </button>
-        <button type="button" onClick={onBack} className="col-span-3 block w-full cursor-pointer rounded-[10px] border-2 border-[#e2cf9c] bg-[#fff4d6] p-[10px] min-[700px]:p-4">
-          <ArrowBackIcon fontSize="small" className="mr-1 align-middle" aria-hidden="true" />Indietro
+        <button
+          type="button"
+          onClick={onBack}
+          className="col-span-3 block w-full cursor-pointer rounded-[10px] border-2 border-[#e2cf9c] bg-[#fff4d6] p-[10px] min-[700px]:p-4"
+        >
+          <ArrowBackIcon
+            fontSize="small"
+            className="mr-1 align-middle"
+            aria-hidden="true"
+          />
+          Indietro
         </button>
       </div>
-      {showFreeze && <FreezeAnimation name={player.name} onComplete={() => setShowFreeze(false)} />}
-      <h2 className="col-span-full mt-5 mb-3 text-[1.1rem] font-semibold">Storico</h2>
-      {(player.history?.length || player.round) ? (
+      {showFreeze && (
+        <FreezeAnimation
+          name={player.name}
+          onComplete={() => setShowFreeze(false)}
+        />
+      )}
+      <h2 className="col-span-full mt-5 mb-3 text-[1.1rem] font-semibold">
+        Storico
+      </h2>
+      {player.history?.length || player.round ? (
         <table className="col-span-full w-full border-collapse rounded-[10px] bg-[#fff4d6] text-right">
-          <thead><tr><th className="p-2 text-left">Turno</th><th className="p-2">Punti</th><th className="p-2">Totale</th></tr></thead>
-          <tbody>{[...(player.history ?? []), ...(player.round ? [player.round.points] : [])].map((points, index, history) => points === null ? null : (
-            <tr key={index} className="border-t border-[#e2cf9c]"><td className="p-2 text-left">Turno {index + 1}</td><td className="p-2">+{points}</td><td className="p-2">{history.slice(0, index + 1).reduce<number>((sum, value) => sum + (value ?? 0), 0)}</td></tr>
-          ))}</tbody>
+          <thead>
+            <tr>
+              <th className="p-2 text-left">Turno</th>
+              <th className="p-2">Punti</th>
+              <th className="p-2">Totale</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              ...(player.history ?? []),
+              ...(player.round ? [player.round.points] : []),
+            ].map((points, index, history) =>
+              points === null ? null : (
+                <tr key={index} className="border-t border-[#e2cf9c]">
+                  <td className="p-2 text-left">Turno {index + 1}</td>
+                  <td className="p-2">+{points}</td>
+                  <td className="p-2">
+                    {history
+                      .slice(0, index + 1)
+                      .reduce<number>((sum, value) => sum + (value ?? 0), 0)}
+                  </td>
+                </tr>
+              ),
+            )}
+          </tbody>
         </table>
-      ) : <p className="col-span-full my-4">Ancora nessun turno segnato.</p>}
+      ) : (
+        <p className="col-span-full my-4">Ancora nessun turno segnato.</p>
+      )}
     </>
   );
 }

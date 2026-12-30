@@ -1,7 +1,17 @@
 {
   "name": "flip-7-counter",
+  "description": "A simple flip 7 counter",
   "version": "1.0.0",
   "private": false,
+  "author": "Luigi Cuofano & Francesco Vicidomini",
+  "keywords": [
+    "flip7",
+    "next.js",
+    "vercel"
+  ],
+  "license": "MIT",
+  "homepage": "TBD",
+  "repository": "https://github.com/mrguigigi/flip7",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

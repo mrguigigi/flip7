@@ -46,7 +46,7 @@ export default function PlayerForm() {
 
   function addPlayer(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const input = event.currentTarget.elements.namedItem("name");
+    const input = event.currentTarget.elements.namedItem("player-name");
     if (!(input instanceof HTMLInputElement)) return;
     const name = input.value.trim();
     if (!name) return;
@@ -162,7 +162,8 @@ export default function PlayerForm() {
       <form className="col-span-full my-[10px] flex gap-2" onSubmit={addPlayer}>
         <input
           className="min-w-0 flex-1 rounded-[10px] border-2 border-[#e2cf9c] bg-[#fff4d6] p-[10px] min-[700px]:p-4"
-          name="name"
+          id="player-name"
+          autoComplete="off"
           disabled={!!winner}
           placeholder="Nome giocatore"
           maxLength={20}

@@ -9,7 +9,8 @@ const PlayerForm = require('../app/components/player-form.tsx').default;
 test('la form consente di inserire un giocatore nello stato iniziale', () => {
   const html = renderToStaticMarkup(React.createElement(PlayerForm));
   assert.match(html, /<form\b/);
-  assert.match(html, /name="name"/);
+  assert.match(html, /id="player-name"/);
+  assert.doesNotMatch(html, /<input\b[^>]*\sname=/, 'il browser non deve inviare il nome se JavaScript è disattivato');
   assert.match(html, /maxLength="20"/);
   assert.match(html, /aria-label="Nome giocatore"/);
   assert.match(html, />Aggiungi<\/button>/);
@@ -31,7 +32,7 @@ test('aggiungere un nome mostra il giocatore e il pulsante Nuova partita', () =>
     let prevented = false;
     form.props.onSubmit({
       preventDefault() { prevented = true; },
-      currentTarget: { elements: { namedItem(name) { assert.equal(name, 'name'); return input; } } },
+      currentTarget: { elements: { namedItem(name) { assert.equal(name, 'player-name'); return input; } } },
     });
     assert.equal(prevented, true);
     assert.deepEqual(players, [{ id: 1, name: 'Anna', score: 0 }]);
