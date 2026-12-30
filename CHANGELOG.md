@@ -6,7 +6,7 @@
 - Added About and Terms of Service pages with links to the source code and details on how game data is handled.
 - Added unit tests for scoring, player management, animations and informational pages.
 
-# 1.0.0
+## 1.0.0
 
 - added index.html
 - deployed on <https://mrguigigi.github.io/flip7/>
