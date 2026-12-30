@@ -34,7 +34,7 @@ test('aggiungere un nome mostra il giocatore e il pulsante Nuova partita', () =>
       currentTarget: { elements: { namedItem(name) { assert.equal(name, 'name'); return input; } } },
     });
     assert.equal(prevented, true);
-    assert.deepEqual(players, [{ name: 'Anna', score: 0 }]);
+    assert.deepEqual(players, [{ id: 1, name: 'Anna', score: 0 }]);
     assert.equal(input.value, '');
     const viewWithPlayer = PlayerForm();
     React.useState = originalUseState;
@@ -69,7 +69,7 @@ test('un nome vuoto non aggiunge un giocatore', () => {
 for (const action of ['reset', 'clear', 'cancel']) {
   test(`il menu nuova partita gestisce ${action}`, () => {
     const originalUseState = React.useState;
-    const initialPlayers = [{ name: 'Anna', score: 42 }, { name: 'Luca', score: 17 }];
+    const initialPlayers = [{ id: 1, name: 'Anna', score: 42 }, { id: 2, name: 'Luca', score: 17 }];
     const states = [initialPlayers, false, null, 1];
     let hook = 0;
     const render = () => { hook = 0; return PlayerForm(); };
@@ -107,7 +107,7 @@ for (const action of ['reset', 'clear', 'cancel']) {
 
 test('selezionare la scheda apre il punteggio e salva il turno', () => {
   const originalUseState = React.useState;
-  const states = [[{ name: 'Anna', score: 0 }], false, null, 1];
+  const states = [[{ id: 1, name: 'Anna', score: 0 }], false, null, 1];
   let hook = 0;
   const render = () => { hook = 0; return PlayerForm(); };
   React.useState = () => {
@@ -133,7 +133,7 @@ test('selezionare la scheda apre il punteggio e salva il turno', () => {
 
 test('i turni avanzano solo dopo tutti i risultati e un pareggio oltre 200 prosegue', () => {
   const originalUseState = React.useState;
-  const states = [[{ name: 'Anna', score: 190 }, { name: 'Luca', score: 190 }], false, null, 1];
+  const states = [[{ id: 1, name: 'Anna', score: 190 }, { id: 2, name: 'Luca', score: 190 }], false, null, 1];
   let hook = 0;
   const render = () => { hook = 0; return PlayerForm(); };
   React.useState = () => {
@@ -176,7 +176,7 @@ test('i turni avanzano solo dopo tutti i risultati e un pareggio oltre 200 prose
 test('un giocatore aggiunto dopo il primo turno conserva la numerazione dello storico', () => {
   const originalUseState = React.useState;
   const originalInput = global.HTMLInputElement;
-  const states = [[{ name: 'Anna', score: 12, history: [12] }], false, null, 2];
+  const states = [[{ id: 1, name: 'Anna', score: 12, history: [12] }], false, null, 2];
   let hook = 0;
   React.useState = () => {
     const index = hook++;
@@ -188,7 +188,7 @@ test('un giocatore aggiunto dopo il primo turno conserva la numerazione dello st
     const form = PlayerForm().props.children.find(child => child && child.type === 'form');
     const input = new global.HTMLInputElement('Luca');
     form.props.onSubmit({ preventDefault() {}, currentTarget: { elements: { namedItem() { return input; } } } });
-    assert.deepEqual(states[0][1], { name: 'Luca', score: 0, history: [null] });
+    assert.deepEqual(states[0][1], { id: 2, name: 'Luca', score: 0, history: [null] });
   } finally {
     React.useState = originalUseState;
     global.HTMLInputElement = originalInput;
@@ -198,7 +198,7 @@ test('un giocatore aggiunto dopo il primo turno conserva la numerazione dello st
 test('la celebrazione appare a vittoria e si chiude mostrando la classifica', () => {
   const originalUseState = React.useState;
   const round = { numbers: [], modifiers: [], doubled: false, frozen: false, bust: false, points: 10 };
-  const states = [[{ name: 'Anna', score: 210, round }], false, null, 2, null];
+  const states = [[{ id: 1, name: 'Anna', score: 210, round }], false, null, 2, null];
   let hook = 0;
   const render = () => { hook = 0; return PlayerForm(); };
   React.useState = () => {
@@ -219,7 +219,7 @@ test('la celebrazione appare a vittoria e si chiude mostrando la classifica', ()
 test('Indietro ritorna alla lista mantenendo i punteggi registrati', () => {
   const originalUseState = React.useState;
   const savedRound = { numbers: [5], modifiers: [], doubled: false, frozen: false, bust: false, points: 5 };
-  const players = [{ name: 'Anna', score: 15, round: savedRound, history: [10] }];
+  const players = [{ id: 1, name: 'Anna', score: 15, round: savedRound, history: [10] }];
   const states = [players, false, 0, 2, null];
   let hook = 0;
   const render = () => { hook = 0; return PlayerForm(); };
@@ -242,7 +242,7 @@ test('Indietro ritorna alla lista mantenendo i punteggi registrati', () => {
 
 test('un turno da zero punti è concluso e permette di passare al successivo', () => {
   const originalUseState = React.useState;
-  const states = [[{ name: 'Anna', score: 0 }, { name: 'Luca', score: 0 }], false, null, 1, null];
+  const states = [[{ id: 1, name: 'Anna', score: 0 }, { id: 2, name: 'Luca', score: 0 }], false, null, 1, null];
   let hook = 0;
   const render = () => { hook = 0; return PlayerForm(); };
   React.useState = () => {
@@ -265,7 +265,7 @@ test('un turno da zero punti è concluso e permette di passare al successivo', (
 test('azzerare una partita in corso elimina storico e turno e riparte dal primo', () => {
   const originalUseState = React.useState;
   const round = { numbers: [4], modifiers: [], doubled: false, frozen: false, bust: false, points: 4 };
-  const states = [[{ name: 'Anna', score: 20, history: [16], round }, { name: 'Luca', score: 8, history: [8] }], true, null, 2, '1:0'];
+  const states = [[{ id: 1, name: 'Anna', score: 20, history: [16], round }, { id: 2, name: 'Luca', score: 8, history: [8] }], true, null, 2, '1:0'];
   let hook = 0;
   const render = () => { hook = 0; return PlayerForm(); };
   React.useState = () => {
@@ -275,9 +275,35 @@ test('azzerare una partita in corso elimina storico e turno e riparte dal primo'
   try {
     const menu = render().props.children.find(child => child && child.type === 'div');
     menu.props.children.props.children[0].props.onClick();
-    assert.deepEqual(states[0], [{ name: 'Anna', score: 0 }, { name: 'Luca', score: 0 }]);
+    assert.deepEqual(states[0], [{ id: 1, name: 'Anna', score: 0 }, { id: 2, name: 'Luca', score: 0 }]);
     assert.equal(states[3], 1);
     assert.equal(states[4], null);
     assert.equal(states[1], false);
   } finally { React.useState = originalUseState; }
+});
+
+test('modifica e rimuove solo il giocatore scelto anche in caso di omonimia', (t) => {
+  const round = { numbers: [5], modifiers: [], doubled: false, frozen: false, bust: false, points: 5 };
+  const first = { id: 1, name: 'Anna', score: 8, history: [8] };
+  const second = { id: 2, name: 'Anna', score: 15, round, history: [10] };
+  const states = [[first, second], true, null, 2, '1:1'];
+  let hook;
+  t.mock.method(React, 'useState', () => {
+    const index = hook++;
+    return [states[index], update => { states[index] = typeof update === 'function' ? update(states[index]) : update; }];
+  });
+  const render = () => { hook = 0; return PlayerForm(); };
+  const cards = () => render().props.children.find(Array.isArray);
+
+  cards()[1].props.onRename('Sara');
+  const renamed = { ...second, name: 'Sara' };
+  assert.deepEqual(states[0], [first, renamed]);
+  cards()[0].props.onRemove();
+  assert.deepEqual(states[0], [renamed]);
+  assert.equal(states[3], 2);
+  assert.ok(render().props.children.some(child => child?.props?.children?.props?.children === 'Prossimo turno'));
+
+  cards()[0].props.onRemove();
+  assert.deepEqual(states, [[], false, null, 1, null]);
+  assert.match(renderToStaticMarkup(render()), /Aggiungi i giocatori per iniziare/);
 });

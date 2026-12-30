@@ -20,6 +20,7 @@ export interface RoundScore {
 }
 
 export interface Player {
+  id: number;
   name: string;
   score: number;
   round?: RoundScore;
@@ -32,12 +33,16 @@ export default function PlayerForm() {
   const [selected, setSelected] = useState<number | null>(null);
   const [roundNumber, setRoundNumber] = useState(1);
   const [dismissedWinner, setDismissedWinner] = useState<string | null>(null);
-  const roundComplete = players.length > 0 && players.every((player) => player.round !== undefined);
+  const roundComplete =
+    players.length > 0 && players.every((player) => player.round !== undefined);
   const highestScore = Math.max(0, ...players.map((player) => player.score));
   const leaders = players.filter((player) => player.score === highestScore);
-  const winner = roundComplete && highestScore >= 200 && leaders.length === 1 ? leaders[0] : null;
+  const winner =
+    roundComplete && highestScore >= 200 && leaders.length === 1
+      ? leaders[0]
+      : null;
 
-  const winnerKey = winner ? `${roundNumber}:${players.indexOf(winner)}` : null;
+  const winnerKey = winner ? `${roundNumber}:${winner.id}` : null;
 
   function addPlayer(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,8 +50,33 @@ export default function PlayerForm() {
     if (!(input instanceof HTMLInputElement)) return;
     const name = input.value.trim();
     if (!name) return;
-    setPlayers((current) => [...current, { name, score: 0, ...(roundNumber > 1 ? { history: Array<number | null>(roundNumber - 1).fill(null) } : {}) }]);
+    setPlayers((current) => [
+      ...current,
+      {
+        id: (current.at(-1)?.id ?? 0) + 1,
+        name,
+        score: 0,
+        ...(roundNumber > 1
+          ? { history: Array<number | null>(roundNumber - 1).fill(null) }
+          : {}),
+      },
+    ]);
     input.value = "";
+  }
+
+  function clearPlayers() {
+    setPlayers([]);
+    setDismissedWinner(null);
+    setRoundNumber(1);
+    setConfirming(false);
+  }
+
+  function removePlayer(id: number) {
+    if (players.length === 1) {
+      clearPlayers();
+      return;
+    }
+    setPlayers((current) => current.filter((player) => player.id !== id));
   }
 
   if (selected !== null) {
@@ -75,33 +105,58 @@ export default function PlayerForm() {
 
   return (
     <>
-      {winner && winnerKey !== dismissedWinner && <WinnerAnimation name={winner.name} points={winner.score} onClose={() => setDismissedWinner(winnerKey)} />}
+      {winner && winnerKey !== dismissedWinner && (
+        <WinnerAnimation
+          name={winner.name}
+          points={winner.score}
+          onClose={() => setDismissedWinner(winnerKey)}
+        />
+      )}
       <h1 className="holo col-span-full mt-1 mb-3 text-center font-display text-[2rem] leading-normal min-[700px]:text-[2.8rem]">
         Flip7 Calculator
       </h1>
       <h2 className="col-span-full my-[0.83em] text-[1.1rem] font-semibold">
-        {winner ? `🏆 Vince ${winner.name}!` : `Turno ${roundNumber}, si vince a 200`}
+        {winner
+          ? `🏆 Vince ${winner.name}!`
+          : `Turno ${roundNumber}, si vince a 200`}
       </h2>
       {players.length === 0 ? (
         <p className="col-span-full my-4">Aggiungi i giocatori per iniziare.</p>
       ) : (
         players.map((player, index) => (
           <SinglePlayerCard
-            key={index}
+            key={player.id}
             player={player}
             winner={player === winner}
             onClick={() => setSelected(index)}
+            onRename={(name) => {
+              setPlayers((current) =>
+                current.map((item) =>
+                  item.id === player.id ? { ...item, name } : item,
+                ),
+              );
+            }}
+            onRemove={() => removePlayer(player.id)}
           />
         ))
       )}
       {roundComplete && !winner && (
         <div className="col-span-full my-[10px] grid">
-          <button type="button" onClick={() => {
-            setPlayers((current) => current.map(({ round, ...player }) => ({
-              ...player, history: [...(player.history ?? []), round!.points],
-            })));
-            setRoundNumber((current) => current + 1);
-          }} className="cursor-pointer rounded-[10px] border-2 border-[#b92d1c] bg-[#b92d1c] p-[10px] text-[#fff4d6] min-[700px]:p-4">Prossimo turno</button>
+          <button
+            type="button"
+            onClick={() => {
+              setPlayers((current) =>
+                current.map(({ round, ...player }) => ({
+                  ...player,
+                  history: [...(player.history ?? []), round!.points],
+                })),
+              );
+              setRoundNumber((current) => current + 1);
+            }}
+            className="cursor-pointer rounded-[10px] border-2 border-[#b92d1c] bg-[#b92d1c] p-[10px] text-[#fff4d6] min-[700px]:p-4"
+          >
+            Prossimo turno
+          </button>
         </div>
       )}
       <form className="col-span-full my-[10px] flex gap-2" onSubmit={addPlayer}>
@@ -113,8 +168,16 @@ export default function PlayerForm() {
           maxLength={20}
           aria-label="Nome giocatore"
         />
-        <button disabled={!!winner} className="cursor-pointer rounded-[10px] border-2 border-[#e2cf9c] bg-[#fff4d6] p-[10px] disabled:opacity-40 min-[700px]:p-4">
-          <PersonAddIcon fontSize="small" className="mr-1 align-middle" aria-hidden="true" />Aggiungi
+        <button
+          disabled={!!winner}
+          className="cursor-pointer rounded-[10px] border-2 border-[#e2cf9c] bg-[#fff4d6] p-[10px] disabled:opacity-40 min-[700px]:p-4"
+        >
+          <PersonAddIcon
+            fontSize="small"
+            className="mr-1 align-middle"
+            aria-hidden="true"
+          />
+          Aggiungi
         </button>
       </form>
       {players.length > 0 && (
@@ -124,21 +187,14 @@ export default function PlayerForm() {
               <ResetScoresButton
                 onClick={() => {
                   setPlayers((current) =>
-                    current.map(({ name }) => ({ name, score: 0 })),
+                    current.map(({ id, name }) => ({ id, name, score: 0 })),
                   );
                   setDismissedWinner(null);
                   setRoundNumber(1);
                   setConfirming(false);
                 }}
               />
-              <ClearPlayersButton
-                onClick={() => {
-                  setPlayers([]);
-                  setDismissedWinner(null);
-                  setRoundNumber(1);
-                  setConfirming(false);
-                }}
-              />
+              <ClearPlayersButton onClick={clearPlayers} />
               <CancelButton onClick={() => setConfirming(false)} />
             </>
           ) : (
@@ -147,7 +203,12 @@ export default function PlayerForm() {
               onClick={() => setConfirming(true)}
               className="flex-1 cursor-pointer rounded-[10px] border-2 border-[#e2cf9c] bg-[#fff4d6] p-[10px] min-[700px]:p-4"
             >
-              <RestartAltIcon fontSize="small" className="mr-1 align-middle" aria-hidden="true" />Nuova partita
+              <RestartAltIcon
+                fontSize="small"
+                className="mr-1 align-middle"
+                aria-hidden="true"
+              />
+              Nuova partita
             </button>
           )}
         </div>
