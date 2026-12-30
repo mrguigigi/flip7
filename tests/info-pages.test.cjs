@@ -39,7 +39,7 @@ test("Terms of Service distingue i dati della partita dalle richieste tecniche",
   assert.match(html, /<h1[^>]*>Terms of Service<\/h1>/);
   assert.match(html, /non richiede dati sensibili/);
   assert.match(html, /solo nella memoria del browser/);
-  assert.match(html, /ospitata su Vercel/);
+  assert.match(html, /ospitata su <a href="https:\/\/vercel\.com\/">Vercel<\/a>/);
   assert.match(html, /Non riceve, elabora o conserva i dati/);
   assert.match(html, /Google Fonts/);
 });
